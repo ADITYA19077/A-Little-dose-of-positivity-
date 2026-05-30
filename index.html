@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Hey Moonstan ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#04020d;--moon-gold:#f5d97e;--silver:#c8d8e8;
+  --wood:#c8a97e;--parchment:#f2e4b8;--leaf:#4a8a18;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;background:var(--ink);font-family:'Cormorant Garamond',serif;overflow:hidden;touch-action:none;}
+canvas#bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
+#particles-canvas{position:fixed;inset:0;z-index:5;pointer-events:none;}
+
+/* SCENES */
+.scene{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;flex-direction:column;}
+.scene.active{display:flex;}
+
+/* SCENE 1 MOON */
+#s-moon{gap:2rem;}
+.greeting{font-family:'Cinzel Decorative',cursive;font-size:clamp(1.1rem,3.5vw,1.9rem);color:var(--moon-gold);text-shadow:0 0 24px #f5d97e88,0 0 60px #f5d97e33;letter-spacing:.14em;animation:floatY 4s ease-in-out infinite;}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+#moon-canvas{cursor:pointer;filter:drop-shadow(0 0 40px #f5d97eaa);transition:filter .3s,transform .3s;width:clamp(180px,42vw,260px);height:clamp(180px,42vw,260px);}
+#moon-canvas:hover{filter:drop-shadow(0 0 60px #f5d97ecc) drop-shadow(0 0 100px #f5d97e55);transform:scale(1.04);}
+.click-hint{font-family:'Cormorant Garamond',serif;font-style:italic;color:#c8d8e877;font-size:clamp(.8rem,2vw,.95rem);letter-spacing:.1em;animation:pulse 2.5s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* TUNNEL */
+#tunnel-overlay{position:fixed;inset:0;z-index:50;background:#000;display:none;align-items:center;justify-content:center;overflow:hidden;}
+#tunnel-overlay.active{display:flex;}
+#tunnel-canvas{position:absolute;inset:0;}
+
+/* SCENE 2 SPELL */
+#s-spell{background:#000;gap:2rem;align-items:center;}
+#wand-canvas{position:absolute;inset:0;pointer-events:none;}
+.lumos-word{font-family:'Cinzel Decorative',cursive;font-size:clamp(2.5rem,9vw,5.5rem);letter-spacing:.3em;position:relative;z-index:2;text-align:center;opacity:0;color:var(--moon-gold);text-shadow:0 0 30px #fff,0 0 80px #f5d97e,0 0 160px #f5d97e88;transition:opacity .5s;}
+.lumos-word.show{opacity:1;}
+
+/* SCENE 3 CHESTS */
+#s-chests{background:radial-gradient(ellipse at 50% 35%,#1a0e30 0%,#06020f 70%);gap:1.5rem;}
+.chests-title{font-family:'Cinzel Decorative',cursive;color:var(--moon-gold);font-size:clamp(.7rem,2vw,1rem);letter-spacing:.14em;text-align:center;padding:0 1rem;opacity:0;animation:fadeUp .8s .4s ease forwards;}
+.chests-row{display:flex;gap:clamp(.8rem,4vw,3rem);align-items:flex-end;flex-wrap:wrap;justify-content:center;padding:0 1rem;}
+.chest-wrap{display:flex;flex-direction:column;align-items:center;gap:.5rem;cursor:pointer;opacity:0;}
+.chest-wrap:nth-child(1){animation:fadeUp .8s 1s ease forwards;}
+.chest-wrap:nth-child(2){animation:fadeUp .8s 1.4s ease forwards;}
+.chest-wrap:nth-child(3){animation:fadeUp .8s 1.8s ease forwards;}
+.chest-canvas-wrap{position:relative;width:clamp(90px,18vw,130px);height:clamp(90px,18vw,130px);transition:transform .3s;}
+.chest-wrap:hover .chest-canvas-wrap{transform:translateY(-8px) scale(1.06);}
+.chest-canvas{width:100%;height:100%;display:block;}
+.chest-lbl{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(.75rem,2vw,.9rem);letter-spacing:.08em;}
+.chest-lbl.gold{color:var(--moon-gold)}.chest-lbl.silver{color:var(--silver)}.chest-lbl.wood{color:var(--wood)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* POPUPS */
+.popup-overlay{position:fixed;inset:0;z-index:200;background:#00000088;backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:1rem;}
+.popup-overlay.active{display:flex;}
+.popup-box{background:linear-gradient(155deg,#16092e,#0a0420);border:1px solid #f5d97e33;border-radius:14px;padding:clamp(1.5rem,5vw,2.5rem);max-width:460px;width:100%;text-align:center;box-shadow:0 0 80px #f5d97e11,inset 0 0 40px #f5d97e08;animation:popIn .45s cubic-bezier(.34,1.56,.64,1);}
+@keyframes popIn{from{transform:scale(.65);opacity:0}to{transform:scale(1);opacity:1}}
+.popup-box h3{font-family:'Cinzel Decorative',cursive;color:var(--moon-gold);font-size:clamp(.9rem,2.5vw,1.2rem);margin-bottom:1rem;}
+.popup-box p{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(.95rem,2.5vw,1.1rem);line-height:1.8;}
+.popup-box p.gold-msg{color:#f5d97e}.popup-box p.silver-msg{color:#c8d8e8}
+.close-btn{margin-top:1.4rem;background:none;border:1px solid #f5d97e44;color:#f5d97e;font-family:'Cinzel Decorative',cursive;font-size:.7rem;padding:.5rem 1.5rem;border-radius:20px;cursor:pointer;letter-spacing:.1em;transition:all .2s;}
+.close-btn:hover{background:#f5d97e22;border-color:#f5d97e;}
+
+/* WOOD CHEST SPELL LOCK */
+#spell-lock-popup .popup-box{border-color:#c8a97e44;background:linear-gradient(155deg,#1a0e08,#0d0604);}
+#spell-lock-popup h3{color:var(--wood);}
+.spell-lock-icon{font-size:2.4rem;margin-bottom:.4rem;}
+.hint-text{font-family:'Cormorant Garamond',serif;font-style:italic;color:#c8d8e899;font-size:clamp(.8rem,2vw,.95rem);margin-bottom:1.2rem;line-height:1.7;}
+.spell-input-wrap{position:relative;margin-bottom:.8rem;}
+#spell-text-input{
+  width:100%;max-width:280px;
+  background:#0a0604;border:2px solid #c8a97e55;border-radius:8px;
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:clamp(1.1rem,3vw,1.4rem);color:#f5d97e;text-align:center;
+  padding:.7rem 1rem;outline:none;caret-color:#f5d97e;letter-spacing:.15em;
+  transition:border-color .2s,box-shadow .2s;
+}
+#spell-text-input:focus{border-color:#c8a97e;box-shadow:0 0 20px #c8a97e33;}
+#spell-text-input.wrong{animation:shake .4s ease;border-color:#e07070;}
+#spell-text-input.ok{border-color:#70e090;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.spell-wrong-msg{color:#e07070aa;font-style:italic;font-size:.85rem;min-height:1.2rem;font-family:'Cormorant Garamond',serif;}
+/* sparkle trail on typing */
+.spell-particles{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;}
+
+/* SCROLL / VINTAGE LETTER */
+#scroll-overlay{position:fixed;inset:0;z-index:300;background:#000000cc;display:none;align-items:center;justify-content:center;padding:1rem;}
+#scroll-overlay.active{display:flex;}
+.scroll-container{
+  position:relative;max-width:480px;width:100%;
+  animation:unrollScroll 1s cubic-bezier(.22,1,.36,1) forwards;
+  transform-origin:top center;
+  cursor:pointer;
+}
+@keyframes unrollScroll{from{transform:scaleY(0.02);opacity:0}to{transform:scaleY(1);opacity:1}}
+
+.scroll-body{
+  position:relative;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23noise)' opacity='0.06'/%3E%3C/svg%3E"),
+    linear-gradient(175deg,#f7e8c0 0%,#edd9a3 25%,#e8d090 50%,#d9c075 75%,#c8a850 100%);
+  padding:1.4rem 2rem 1.8rem;
+  box-shadow:inset 0 0 30px #a8780044,2px 4px 24px #00000066;
+  border-left:3px solid #b8882088;border-right:3px solid #b8882088;
+}
+
+/* Scroll top roller */
+.scroll-roller{
+  width:100%;height:28px;
+  background:linear-gradient(180deg,#8b5c20 0%,#c8a030 30%,#f5d97e 50%,#c8a030 70%,#7a4c10 100%);
+  border-radius:50px;
+  box-shadow:0 3px 12px #00000055,inset 0 1px 3px #fff8;
+  position:relative;z-index:2;
+}
+.scroll-roller::before,.scroll-roller::after{
+  content:'';position:absolute;top:50%;transform:translateY(-50%);
+  width:18px;height:18px;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#f5d97e,#8b5c20);
+  box-shadow:0 2px 6px #00000066;
+}
+.scroll-roller::before{left:8px;}.scroll-roller::after{right:8px;}
+
+.scroll-wax-seal{
+  position:relative;z-index:3;
+  width:54px;height:54px;margin:0 auto -27px;
+  background:radial-gradient(circle at 38% 35%,#c83030,#8b1010);
+  border-radius:50%;
+  box-shadow:0 3px 12px #00000055,inset 0 1px 4px #ff888844;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;
+  border:2px solid #e04040;
+}
+
+.scroll-parchment-title{
+  font-family:'UnifrakturMaguntia',cursive;
+  font-size:clamp(1.1rem,3.5vw,1.6rem);
+  color:#5a3010;text-align:center;
+  margin-bottom:1rem;margin-top:.6rem;
+  text-shadow:1px 1px 0 #f0d08044;
+}
+
+.scroll-letter-body{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(.92rem,2.4vw,1.08rem);
+  line-height:2;color:#3a2008;font-style:italic;
+  text-align:center;position:relative;z-index:1;
+  /* ink-stain decoration */
+}
+.scroll-letter-body .ln{
+  opacity:0;display:block;
+  animation:lineIn .5s ease forwards;
+}
+.scroll-letter-body .ln:nth-child(1){animation-delay:.8s}
+.scroll-letter-body .ln:nth-child(2){animation-delay:1s}
+.scroll-letter-body .ln:nth-child(3){animation-delay:1.2s}
+.scroll-letter-body .ln:nth-child(4){animation-delay:1.4s}
+.scroll-letter-body .ln:nth-child(5){animation-delay:1.6s}
+.scroll-letter-body .ln:nth-child(6){animation-delay:1.8s}
+.scroll-letter-body .ln:nth-child(7){animation-delay:2s}
+.scroll-letter-body .ln:nth-child(8){animation-delay:2.2s}
+.scroll-letter-body .ln:nth-child(9){animation-delay:2.4s}
+.scroll-letter-body .ln:nth-child(10){animation-delay:2.6s}
+@keyframes lineIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+
+/* decorative rule */
+.scroll-rule{width:60%;height:1px;background:linear-gradient(to right,transparent,#a87030,transparent);margin:.8rem auto;}
+.scroll-flourish{text-align:center;color:#9a7030;font-size:1rem;letter-spacing:.2em;margin:.3rem 0;}
+.scroll-tap-hint{margin-top:.6rem;font-family:'Cinzel Decorative',cursive;font-size:.58rem;color:#9a7030;letter-spacing:.12em;text-align:center;animation:pulse 2s 3s ease-in-out infinite backwards;}
+
+/* aged vignette on parchment */
+.scroll-body::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%,transparent 55%,#a0700044 100%);
+}
+/* horizontal rules */
+.scroll-body::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 31px,#a0780018 31px,#a0780018 32px);
+}
+
+/* SUNFLOWER */
+#s-sunflower{background:radial-gradient(ellipse at 50% 70%,#0d1a04 0%,#030805 60%,#000 100%);position:relative;}
+#sf-canvas{position:absolute;inset:0;z-index:1;}
+.admirer-wrap{position:relative;z-index:2;text-align:center;padding:0 2rem;display:flex;flex-direction:column;gap:.5rem;align-items:center;}
+.admirer-text{font-family:'Cinzel Decorative',cursive;font-size:clamp(.8rem,2.5vw,1.1rem);color:var(--moon-gold);letter-spacing:.14em;text-shadow:0 0 24px #f5d97e88;opacity:0;}
+.admirer-sub{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--silver);font-size:clamp(.85rem,2vw,1rem);opacity:0;}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<canvas id="particles-canvas"></canvas>
+
+<!-- SCENE 1: MOON -->
+<div class="scene active" id="s-moon">
+  <p class="greeting">Hey Moonstan ✨</p>
+  <canvas id="moon-canvas"></canvas>
+  <p class="click-hint">✦ click on the smiling moon ✦</p>
+</div>
+
+<!-- TUNNEL -->
+<div id="tunnel-overlay"><canvas id="tunnel-canvas"></canvas></div>
+
+<!-- SCENE 2: SPELL / WAND -->
+<div class="scene" id="s-spell">
+  <canvas id="wand-canvas"></canvas>
+  <p class="lumos-word" id="lumos-word">✦ Lumos ✦</p>
+</div>
+
+<!-- SCENE 3: CHESTS -->
+<div class="scene" id="s-chests">
+  <p class="chests-title">Three chests await you, Moonstan…<br>Choose wisely ✦</p>
+  <div class="chests-row">
+    <div class="chest-wrap" id="cw-gold">
+      <div class="chest-canvas-wrap"><canvas class="chest-canvas" id="cc-gold" width="200" height="200"></canvas></div>
+      <span class="chest-lbl gold">Gold</span>
+    </div>
+    <div class="chest-wrap" id="cw-silver">
+      <div class="chest-canvas-wrap"><canvas class="chest-canvas" id="cc-silver" width="200" height="200"></canvas></div>
+      <span class="chest-lbl silver">Silver</span>
+    </div>
+    <div class="chest-wrap" id="cw-wood">
+      <div class="chest-canvas-wrap"><canvas class="chest-canvas" id="cc-wood" width="200" height="200"></canvas></div>
+      <span class="chest-lbl wood">Wood</span>
+    </div>
+  </div>
+</div>
+
+<!-- GOLD/SILVER MSG -->
+<div class="popup-overlay" id="msg-popup">
+  <div class="popup-box">
+    <h3 id="msg-title"></h3>
+    <p id="msg-body"></p>
+    <button class="close-btn" onclick="document.getElementById('msg-popup').classList.remove('active')">✦ Close ✦</button>
+  </div>
+</div>
+
+<!-- SPELL LOCK (wood chest) -->
+<div class="popup-overlay" id="spell-lock-popup">
+  <div class="popup-box">
+    <div class="spell-lock-icon">🪄</div>
+    <h3>A Sealed Scroll</h3>
+    <p class="hint-text">
+      This scroll is sealed by ancient magic…<br>
+      Cast the unlocking spell to reveal its secrets.
+      <br><em style="font-size:.8em;color:#c8a97e77;">(Hint: the spell that opens locks)</em>
+    </p>
+    <div class="spell-input-wrap">
+      <input type="text" id="spell-text-input" placeholder="Type the spell…" autocomplete="off" spellcheck="false">
+    </div>
+    <p class="spell-wrong-msg" id="spell-wrong-msg"></p>
+  </div>
+</div>
+
+<!-- SCROLL LETTER -->
+<div id="scroll-overlay">
+  <div class="scroll-container" id="scroll-click">
+    <div class="scroll-wax-seal">🌙</div>
+    <div class="scroll-roller"></div>
+    <div class="scroll-body">
+      <p class="scroll-parchment-title">A Letter For You</p>
+      <div class="scroll-rule"></div>
+      <div class="scroll-letter-body">
+        <span class="ln">I understand how it feels to struggle</span>
+        <span class="ln">and not say a word about it</span>
+        <span class="ln">and always be positive…</span>
+        <span class="ln">&nbsp;</span>
+        <span class="ln">Good things take time and I hope</span>
+        <span class="ln">they do come your way soon.</span>
+        <span class="ln">&nbsp;</span>
+        <span class="ln">If it were in my hands, I would wish the world to you…</span>
+        <span class="ln">and I manifest hard —</span>
+        <span class="ln">it is ought to come soon 🌓</span>
+      </div>
+      <div class="scroll-rule"></div>
+      <div class="scroll-flourish">— ✦ —</div>
+      <p class="scroll-tap-hint">✦ tap the scroll ✦</p>
+    </div>
+    <div class="scroll-roller"></div>
+  </div>
+</div>
+
+<!-- SUNFLOWER -->
+<div class="scene" id="s-sunflower">
+  <canvas id="sf-canvas"></canvas>
+  <div class="admirer-wrap">
+    <p class="admirer-text" id="admirer-text">✦ Your Secret Admirer ✦</p>
+    <p class="admirer-sub" id="admirer-sub">…from a far away land 🌙</p>
+  </div>
+</div>
+
+<script>
+/* ── UTILS ── */
+const $=id=>document.getElementById(id);
+const show=id=>$(id).classList.add('active');
+const hide=id=>$(id).classList.remove('active');
+function showScene(id){document.querySelectorAll('.scene').forEach(s=>s.classList.remove('active'));show(id);}
+
+/* ── STARS ── */
+(function(){
+  const c=$('bg'),ctx=c.getContext('2d');let W,H,stars=[];
+  function resize(){W=c.width=innerWidth;H=c.height=innerHeight;}
+  function seed(){stars=[];for(let i=0;i<240;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+.3,t:Math.random()*Math.PI*2});}
+  function draw(ts){ctx.clearRect(0,0,W,H);stars.forEach(s=>{const a=.35+.65*Math.abs(Math.sin(ts*.0009+s.t));ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fill();});requestAnimationFrame(draw);}
+  resize();seed();window.addEventListener('resize',()=>{resize();seed();});requestAnimationFrame(draw);
+})();
+
+/* ── PARTICLES ── */
+(function(){
+  const c=$('particles-canvas'),ctx=c.getContext('2d');let W,H,ps=[];
+  function resize(){W=c.width=innerWidth;H=c.height=innerHeight;}
+  function add(any){ps.push({x:Math.random()*W,y:any?Math.random()*H:H+10,vx:(Math.random()-.5)*.3,vy:-(Math.random()*.4+.15),r:Math.random()*2.5+.8,a:Math.random()*.7+.2,col:Math.random()<.5?'#f5d97e':'#c8d8e8',life:1});}
+  function draw(){ctx.clearRect(0,0,W,H);for(let i=ps.length-1;i>=0;i--){const p=ps[i];p.x+=p.vx;p.y+=p.vy;p.life-=.003;if(p.y<-10||p.life<=0){ps.splice(i,1);add(false);continue;}ctx.save();ctx.globalAlpha=p.a*p.life;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.col;ctx.shadowColor=p.col;ctx.shadowBlur=7;ctx.fill();ctx.restore();}requestAnimationFrame(draw);}
+  resize();for(let i=0;i<60;i++)add(true);window.addEventListener('resize',()=>{resize();});requestAnimationFrame(draw);
+})();
+
+/* ═══════════════════════════════════════
+   MOON CANVAS — cute, clean, proportional
+═══════════════════════════════════════ */
+(function(){
+  const cv=$('moon-canvas'),ctx=cv.getContext('2d');
+  let SIZE,winking=false;
+  let rightEyeClose=0; // 0=open 1=fully closed, animate this
+
+  function resize(){
+    const s=Math.round(Math.min(innerWidth*.42,innerHeight*.4,260));
+    cv.width=cv.height=s*devicePixelRatio;
+    cv.style.width=cv.style.height=s+'px';
+    SIZE=cv.width;
+  }
+
+  function drawMoon(eyeClose){
+    ctx.clearRect(0,0,SIZE,SIZE);
+    const cx=SIZE/2, cy=SIZE/2;
+    const R=SIZE*.43; // moon radius
+
+    /* ── outer atmospheric glow ── */
+    const atm=ctx.createRadialGradient(cx,cy,R*.7,cx,cy,R*1.35);
+    atm.addColorStop(0,'rgba(245,220,100,0.14)');
+    atm.addColorStop(1,'rgba(245,220,100,0)');
+    ctx.beginPath();ctx.arc(cx,cy,R*1.35,0,Math.PI*2);ctx.fillStyle=atm;ctx.fill();
+
+    /* ── full circle clip ── */
+    ctx.save();
+    ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.clip();
+
+    /* ── base moon surface ── */
+    const base=ctx.createRadialGradient(cx-R*.18,cy-R*.2,R*.02,cx+R*.08,cy+R*.08,R*1.02);
+    base.addColorStop(0,'#fff8e0');
+    base.addColorStop(.18,'#f9e88a');
+    base.addColorStop(.55,'#e8c055');
+    base.addColorStop(.82,'#c89828');
+    base.addColorStop(1,'#7a5808');
+    ctx.fillStyle=base;ctx.fillRect(0,0,SIZE,SIZE);
+
+    /* ── surface highlight (top-left catch light) ── */
+    const hl=ctx.createRadialGradient(cx-R*.28,cy-R*.28,0,cx-R*.15,cy-R*.15,R*.58);
+    hl.addColorStop(0,'rgba(255,255,255,0.42)');
+    hl.addColorStop(.5,'rgba(255,255,255,0.1)');
+    hl.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=hl;ctx.fillRect(0,0,SIZE,SIZE);
+
+    /* ── subtle craters (soft, not distracting) ── */
+    [[cx-R*.22,cy+R*.12,R*.11,0.28],[cx+R*.28,cy+R*.28,R*.07,0.22],[cx+R*.08,cy-R*.25,R*.05,0.18]].forEach(([x,y,r,a])=>{
+      const g=ctx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0,`rgba(120,80,0,${a})`);g.addColorStop(1,'rgba(120,80,0,0)');
+      ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+    });
+
+    /* ── night-shadow crescent (right side) ── */
+    // We make the face visible on the lit left portion only
+    // Shadow comes from right, partial crescent feel
+    const shX=cx+R*.42;
+    const sh=ctx.createRadialGradient(shX,cy,R*.05,shX,cy,R*.92);
+    sh.addColorStop(0,'rgba(4,2,13,0.86)');
+    sh.addColorStop(.55,'rgba(4,2,13,0.5)');
+    sh.addColorStop(1,'rgba(4,2,13,0)');
+    ctx.beginPath();ctx.arc(shX,cy,R*.92,0,Math.PI*2);ctx.fillStyle=sh;ctx.fill();
+
+    ctx.restore(); /* end clip */
+
+    /* ── face elements (drawn OVER surface, inside circle area) ── */
+    // Face is placed on the bright left-center of moon
+    const faceX=cx-R*.06; // slight left shift (on lit side)
+    const faceY=cy+R*.02;
+
+    /* rosy cheeks */
+    [[faceX-R*.26,faceY+R*.18,R*.14,0.28],[faceX+R*.2,faceY+R*.16,R*.11,0.22]].forEach(([x,y,r,a])=>{
+      const g=ctx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0,`rgba(238,130,100,${a})`);g.addColorStop(1,'rgba(238,130,100,0)');
+      ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+    });
+
+    /* ── EYES ── */
+    const eyeY=faceY-R*.1;
+    const lEx=faceX-R*.2, rEx=faceX+R*.17;
+    const eRx=R*.085, eRyFull=R*.1;
+
+    // LEFT EYE — always open, round cute dot style with eyelid arc
+    drawCuteEye(ctx,lEx,eyeY,eRx,eRyFull,0,SIZE);
+
+    // RIGHT EYE — winkable
+    const rEyeRy=eRyFull*(1-eyeClose);
+    if(eyeClose<0.95){
+      drawCuteEye(ctx,rEx,eyeY,eRx,Math.max(rEyeRy,0.5),eyeClose,SIZE);
+    } else {
+      // full wink line
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(rEx-eRx,eyeY);
+      ctx.quadraticCurveTo(rEx,eyeY-eRx*.6,rEx+eRx,eyeY);
+      ctx.strokeStyle='#2a1408';ctx.lineWidth=SIZE*.022;ctx.lineCap='round';ctx.stroke();
+      // little lashes
+      for(let i=0;i<3;i++){
+        const lx=rEx-eRx*.5+i*eRx*.5;
+        ctx.beginPath();ctx.moveTo(lx,eyeY-2);ctx.lineTo(lx-2,eyeY-8);
+        ctx.strokeStyle='#2a1408';ctx.lineWidth=SIZE*.012;ctx.lineCap='round';ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    /* ── SMILE — wide kawaii curve ── */
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(faceX-R*.25,faceY+R*.16);
+    ctx.bezierCurveTo(faceX-R*.15,faceY+R*.34,faceX+R*.2,faceY+R*.34,faceX+R*.22,faceY+R*.16);
+    ctx.strokeStyle='#2a1408';ctx.lineWidth=SIZE*.025;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();
+    // little cheek dimples
+    ctx.beginPath();ctx.arc(faceX-R*.26,faceY+R*.18,SIZE*.012,0,Math.PI*2);
+    ctx.fillStyle='rgba(180,80,40,0.18)';ctx.fill();
+    ctx.beginPath();ctx.arc(faceX+R*.23,faceY+R*.18,SIZE*.01,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+
+    /* ── tiny star near moon ── */
+    ctx.save();ctx.globalAlpha=0.55;
+    drawStar(ctx,cx+R*1.05,cy-R*.7,SIZE*.012,5,'#fff9d0');
+    drawStar(ctx,cx-R*.95,cy+R*.85,SIZE*.008,4,'#f5d97e');
+    ctx.restore();
+  }
+
+  function drawCuteEye(ctx,x,y,rx,ry,closeAmt,S){
+    ctx.save();
+    // Eye white
+    ctx.beginPath();ctx.ellipse(x,y,rx*1.15,ry*1.15,0,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,252,240,0.7)';ctx.fill();
+    // Iris
+    ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+    const ig=ctx.createRadialGradient(x-rx*.2,y-ry*.2,0,x,y,rx);
+    ig.addColorStop(0,'#5a3a18');ig.addColorStop(.6,'#2a1408');ig.addColorStop(1,'#1a0a02');
+    ctx.fillStyle=ig;ctx.fill();
+    // Pupil shine
+    ctx.beginPath();ctx.ellipse(x-rx*.28,y-ry*.28,rx*.28,ry*.28,0,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,255,255,0.8)';ctx.fill();
+    ctx.beginPath();ctx.ellipse(x+rx*.12,y+ry*.05,rx*.12,ry*.12,0,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,255,255,0.4)';ctx.fill();
+    // Top eyelid (upper lash line)
+    ctx.beginPath();
+    ctx.ellipse(x,y,rx*1.12,ry*1.08,0,Math.PI*1.1,Math.PI*1.9);
+    ctx.strokeStyle='#1a0a04';ctx.lineWidth=S*.019;ctx.lineCap='round';ctx.stroke();
+    // Lashes
+    const lashes=3;
+    for(let i=0;i<lashes;i++){
+      const a=Math.PI*1.2+i*(Math.PI*.23);
+      const lx=x+Math.cos(a)*rx*1.1,ly=y+Math.sin(a)*ry*1.08;
+      const ex=lx+Math.cos(a-Math.PI)*S*.022,ey=ly+Math.sin(a-Math.PI)*S*.022;
+      ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(ex,ey);
+      ctx.strokeStyle='#1a0a04';ctx.lineWidth=S*.013;ctx.lineCap='round';ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawStar(ctx,x,y,r,pts,col){
+    ctx.beginPath();
+    for(let i=0;i<pts*2;i++){
+      const a=i*Math.PI/pts-Math.PI/2;
+      const d=i%2===0?r:r*.45;
+      i===0?ctx.moveTo(x+Math.cos(a)*d,y+Math.sin(a)*d):ctx.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d);
+    }
+    ctx.closePath();ctx.fillStyle=col;ctx.fill();
+  }
+
+  /* animation loop */
+  let eyeClose=0,eyeTarget=0,winkTimer=null;
+  function loop(){drawMoon(eyeClose);eyeClose+=(eyeTarget-eyeClose)*.18;requestAnimationFrame(loop);}
+  resize();loop();
+  window.addEventListener('resize',resize);
+
+  cv.addEventListener('click',()=>{
+    if(winking)return;winking=true;
+    // wink sequence
+    const seq=[{t:0,v:1},{t:320,v:0},{t:620,v:1},{t:900,v:0},{t:1200,v:1}];
+    seq.forEach(({t,v})=>setTimeout(()=>{eyeTarget=v;},t));
+    setTimeout(()=>startTunnel(),1400);
+  });
+})();
+
+/* ═══════════════════════════════════════
+   TUNNEL
+═══════════════════════════════════════ */
+function startTunnel(){
+  const ov=$('tunnel-overlay'),c=$('tunnel-canvas'),ctx=c.getContext('2d');
+  ov.classList.add('active');
+  let W,H;function resize(){W=c.width=innerWidth;H=c.height=innerHeight;}resize();
+  let t=0;
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    const cx=W/2,cy=H/2,prog=t/180;
+    // Rings rushing inward
+    for(let i=14;i>=0;i--){
+      const base=i/14;
+      const r=((base+prog*.85)%1)*Math.max(W,H)*1.5;
+      const alpha=(1-((base+prog*.85)%1))*.9;
+      let col;
+      if(r<.12*Math.max(W,H))col=`rgba(255,253,210,${alpha})`;
+      else if(r<.22*Math.max(W,H))col=`rgba(42,20,8,${alpha})`;
+      else if(r<.38*Math.max(W,H))col=`rgba(180,138,50,${alpha*.6})`;
+      else col=`rgba(4,2,13,${alpha})`;
+      ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();
+    }
+    // Radial spokes
+    ctx.save();ctx.globalAlpha=Math.min(.18,prog*.3);
+    for(let i=0;i<12;i++){
+      const a=i/12*Math.PI*2+(prog*2);
+      ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*W,cy+Math.sin(a)*W);
+      ctx.strokeStyle='#f5d97e';ctx.lineWidth=1;ctx.stroke();
+    }
+    ctx.restore();
+    // Fade to black
+    if(prog>.7){
+      const f=(prog-.7)/.3;
+      ctx.fillStyle=`rgba(0,0,0,${f})`;ctx.fillRect(0,0,W,H);
+    }
+    t++;
+    if(t<200)requestAnimationFrame(frame);
+    else{ov.classList.remove('active');startSpell();}
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ═══════════════════════════════════════
+   WAND + LUMOS
+═══════════════════════════════════════ */
+function startSpell(){
+  showScene('s-spell');
+  const wc=$('wand-canvas'),ctx=wc.getContext('2d');
+  let W,H;function resize(){W=wc.width=innerWidth;H=wc.height=innerHeight;}resize();
+
+  const lumos=$('lumos-word');lumos.classList.remove('show');
+  let t=0,sparks=[],glowBursts=[];
+
+  // Wand path: sweeps from lower-left across screen in arc
+  function getWandTip(prog){
+    const p=Math.min(prog,1);
+    // arc path: left bottom → right center sweeping up
+    const x=W*.08+p*(W*.72);
+    const y=H*.82-Math.sin(p*Math.PI)*(H*.52);
+    return{x,y,angle:-Math.PI*.38+p*Math.PI*.18};
+  }
+
+  function addSparks(x,y,angle){
+    for(let i=0;i<6;i++){
+      const a=angle-Math.PI*.5+(Math.random()-.5)*1.4;
+      const spd=Math.random()*4+2;
+      sparks.push({x,y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,life:1,r:Math.random()*3+1,col:Math.random()<.6?'#fff9d0':'#f5d97e'});
+    }
+    if(Math.random()<.12)glowBursts.push({x,y,r:0,life:1,maxR:Math.random()*40+20});
+  }
+
+  function drawWand(x,y,angle,progress){
+    const len=Math.min(W,H)*.28;
+    const tx=x-Math.cos(angle)*len,ty=y-Math.sin(angle)*len;
+    // Wand shaft with nice texture
+    const wg=ctx.createLinearGradient(tx,ty,x,y);
+    wg.addColorStop(0,'#f5d97e');wg.addColorStop(.15,'#c89828');wg.addColorStop(.4,'#7a4c18');wg.addColorStop(.7,'#5a3410');wg.addColorStop(1,'#3a2008');
+    ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(x,y);
+    ctx.strokeStyle=wg;ctx.lineWidth=9;ctx.lineCap='round';ctx.stroke();
+    // Wand handle wrap
+    ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx+Math.cos(angle)*len*.15,ty+Math.sin(angle)*len*.15);
+    ctx.strokeStyle='#c8a050';ctx.lineWidth=12;ctx.lineCap='round';ctx.stroke();
+    // knot detail
+    for(let i=1;i<=3;i++){
+      const kx=tx+Math.cos(angle)*len*i*.09,ky=ty+Math.sin(angle)*len*i*.09;
+      ctx.beginPath();ctx.arc(kx,ky,4,0,Math.PI*2);
+      ctx.fillStyle='#a07830';ctx.fill();
+    }
+    // Tip glow
+    const glowR=progress>0.4?Math.min(1,(progress-.4)/.4):0;
+    if(glowR>0){
+      for(let g=5;g>=1;g--){
+        const gr=ctx.createRadialGradient(x,y,0,x,y,50*g*glowR);
+        gr.addColorStop(0,`rgba(255,253,200,${0.9*glowR/g})`);
+        gr.addColorStop(.5,`rgba(245,217,126,${0.4*glowR/g})`);
+        gr.addColorStop(1,'rgba(245,217,126,0)');
+        ctx.beginPath();ctx.arc(x,y,50*g*glowR,0,Math.PI*2);ctx.fillStyle=gr;ctx.fill();
+      }
+      // bright core
+      ctx.beginPath();ctx.arc(x,y,6*glowR,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,255,255,${glowR})`;ctx.fill();
+    }
+  }
+
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    const prog=t/100;
+    const {x,y,angle}=getWandTip(Math.min(prog,1));
+
+    // Draw motion trail
+    if(t>0){
+      for(let i=1;i<=8;i++){
+        const tp=getWandTip(Math.min((t-i*2)/100,1));
+        ctx.save();ctx.globalAlpha=(1-i/8)*.25;
+        ctx.beginPath();ctx.arc(tp.x,tp.y,4,0,Math.PI*2);
+        ctx.fillStyle='#f5d97e';ctx.shadowColor='#f5d97e';ctx.shadowBlur=10;ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    drawWand(x,y,angle,prog);
+
+    // Sparks
+    if(t>35&&t%2===0)addSparks(x,y,angle);
+    for(let i=sparks.length-1;i>=0;i--){
+      const s=sparks[i];s.x+=s.vx;s.y+=s.vy;s.vy+=.15;s.life-=.05;
+      if(s.life<=0){sparks.splice(i,1);continue;}
+      ctx.save();ctx.globalAlpha=s.life;
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r*s.life,0,Math.PI*2);
+      ctx.fillStyle=s.col;ctx.shadowColor=s.col;ctx.shadowBlur=10;ctx.fill();
+      ctx.restore();
+    }
+    // Glow bursts
+    for(let i=glowBursts.length-1;i>=0;i--){
+      const b=glowBursts[i];b.r+=3;b.life-=.04;
+      if(b.life<=0){glowBursts.splice(i,1);continue;}
+      ctx.save();ctx.globalAlpha=b.life*.3;
+      ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+      ctx.strokeStyle='#f5d97e';ctx.lineWidth=2;ctx.stroke();
+      ctx.restore();
+    }
+
+    t++;
+    if(t<130)requestAnimationFrame(frame);
+    else{
+      // dramatic flash
+      let flash=0;
+      function flashFrame(){
+        ctx.clearRect(0,0,W,H);
+        ctx.fillStyle=`rgba(255,253,200,${Math.max(0,1-flash*.08)})`;
+        ctx.fillRect(0,0,W,H);flash++;
+        if(flash<25)requestAnimationFrame(flashFrame);
+        else{ctx.clearRect(0,0,W,H);lumos.classList.add('show');}
+      }
+      requestAnimationFrame(flashFrame);
+      setTimeout(()=>{lumos.classList.remove('show');setTimeout(showChests,700);},2800);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ═══════════════════════════════════════
+   CHESTS
+═══════════════════════════════════════ */
+function showChests(){
+  showScene('s-chests');
+  const themes={
+    gold:{p:'#f5d97e',m:'#c8a030',d:'#7a5800',s:'#fff9d0'},
+    silver:{p:'#dceeff',m:'#8aabb0',d:'#4a6070',s:'#ffffff'},
+    wood:{p:'#c8a060',m:'#7a5030',d:'#3a2010',s:'#e8c890'}
+  };
+  drawChest('cc-gold',themes.gold,0);
+  drawChest('cc-silver',themes.silver,0);
+  drawChest('cc-wood',themes.wood,0);
+}
+
+function drawChest(id,th,lidAngle){
+  const c=$(id),ctx=c.getContext('2d');c.width=200;c.height=200;
+  ctx.clearRect(0,0,200,200);
+  const bX=25,bY=90,bW=150,bH=68;const cx=bX+bW/2;
+
+  // Shadow
+  const sg=ctx.createRadialGradient(cx,175,0,cx,178,60);
+  sg.addColorStop(0,'rgba(0,0,0,0.4)');sg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=sg;ctx.fillRect(0,0,200,200);
+
+  // 3D body side (depth)
+  ctx.beginPath();ctx.moveTo(bX+10,bY+10);ctx.lineTo(bX+bW+10,bY+10);ctx.lineTo(bX+bW+10,bY+bH+10);ctx.lineTo(bX+10,bY+bH+10);ctx.fillStyle=th.d;ctx.fill();
+
+  // Body front
+  const bg=ctx.createLinearGradient(bX,bY,bX+bW,bY+bH);
+  bg.addColorStop(0,th.p);bg.addColorStop(.4,th.m);bg.addColorStop(1,th.d);
+  ctx.beginPath();ctx.roundRect(bX,bY,bW,bH,[0,0,6,6]);ctx.fillStyle=bg;ctx.fill();
+
+  // Body highlight
+  ctx.beginPath();ctx.roundRect(bX+4,bY+4,bW-8,10,3);ctx.fillStyle='rgba(255,255,255,0.18)';ctx.fill();
+
+  // Metal bands
+  ctx.fillStyle=th.d+'bb';
+  ctx.fillRect(bX,bY,bW,7);ctx.fillRect(bX,bY+bH-7,bW,7);
+  ctx.fillRect(bX,bY,9,bH);ctx.fillRect(bX+bW-9,bY,9,bH);
+
+  // Rivets
+  [[bX+18,bY+bH/2],[bX+bW-18,bY+bH/2],[cx-22,bY+bH-12],[cx+22,bY+bH-12]].forEach(([rx,ry])=>{
+    ctx.beginPath();ctx.arc(rx,ry,5,0,Math.PI*2);
+    const rg=ctx.createRadialGradient(rx-1,ry-1,0,rx,ry,5);
+    rg.addColorStop(0,th.s);rg.addColorStop(1,th.m);
+    ctx.fillStyle=rg;ctx.fill();
+  });
+
+  // Lock shackle
+  ctx.beginPath();ctx.arc(cx,bY+3,12,Math.PI,0);ctx.strokeStyle=th.d;ctx.lineWidth=5;ctx.stroke();
+
+  // Lock plate
+  const lpg=ctx.createLinearGradient(cx-13,bY-3,cx+13,bY+20);
+  lpg.addColorStop(0,th.s+'cc');lpg.addColorStop(1,th.m);
+  ctx.beginPath();ctx.roundRect(cx-13,bY-3,26,24,4);ctx.fillStyle=lpg;ctx.fill();
+  ctx.strokeStyle=th.d;ctx.lineWidth=1.5;ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,bY+8,5,0,Math.PI*2);ctx.fillStyle='#1a0a04';ctx.fill();
+  ctx.beginPath();ctx.moveTo(cx-3,bY+13);ctx.lineTo(cx+3,bY+13);ctx.lineTo(cx+2,bY+19);ctx.lineTo(cx-2,bY+19);ctx.closePath();ctx.fill();
+
+  // LID
+  ctx.save();
+  ctx.translate(cx,bY);ctx.rotate(-lidAngle);ctx.translate(-cx,-bY);
+
+  // Lid 3D depth
+  ctx.beginPath();ctx.moveTo(bX+10,bY-28+10);ctx.lineTo(bX+bW+10,bY-28+10);ctx.lineTo(bX+bW+10,bY+10);ctx.lineTo(bX+10,bY+10);ctx.fillStyle=th.d;ctx.fill();
+
+  // Lid face
+  const lg=ctx.createLinearGradient(bX,bY-34,bX+bW,bY);
+  lg.addColorStop(0,th.s);lg.addColorStop(.35,th.p);lg.addColorStop(1,th.m);
+  ctx.beginPath();ctx.moveTo(bX,bY);ctx.lineTo(bX,bY-22);ctx.quadraticCurveTo(cx,bY-50,bX+bW,bY-22);ctx.lineTo(bX+bW,bY);ctx.closePath();
+  ctx.fillStyle=lg;ctx.fill();
+  // Lid highlight
+  ctx.beginPath();ctx.moveTo(bX+14,bY-4);ctx.quadraticCurveTo(cx,bY-34,bX+bW-14,bY-4);
+  ctx.strokeStyle='rgba(255,255,255,0.28)';ctx.lineWidth=3;ctx.stroke();
+  // Gem
+  if(!lidAngle){
+    const gx=cx,gy=bY-18;
+    ctx.beginPath();ctx.arc(gx,gy,7,0,Math.PI*2);
+    const gg=ctx.createRadialGradient(gx-2,gy-2,0,gx,gy,7);
+    gg.addColorStop(0,'#fff');gg.addColorStop(.5,th.s);gg.addColorStop(1,th.p);
+    ctx.fillStyle=gg;ctx.fill();ctx.strokeStyle=th.d;ctx.lineWidth=1;ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function animOpenChest(id,th,cb){
+  let a=0;
+  (function step(){a+=.055;drawChest(id,th,Math.min(a,Math.PI*.62));if(a<Math.PI*.62)requestAnimationFrame(step);else cb();})();
+}
+
+const themes={
+  gold:{p:'#f5d97e',m:'#c8a030',d:'#7a5800',s:'#fff9d0'},
+  silver:{p:'#dceeff',m:'#8aabb0',d:'#4a6070',s:'#ffffff'},
+  wood:{p:'#c8a060',m:'#7a5030',d:'#3a2010',s:'#e8c890'}
+};
+
+$('cw-gold').addEventListener('click',()=>{animOpenChest('cc-gold',themes.gold,()=>{$('msg-title').textContent='✦ The Gold Chest ✦';$('msg-body').className='gold-msg';$('msg-body').innerHTML='Even the stars had to burn through darkness<br>before they could shine.<br><br>You carry a light within you<br>that no shadow can extinguish — hold on, Moonstan.';show('msg-popup');});});
+$('cw-silver').addEventListener('click',()=>{animOpenChest('cc-silver',themes.silver,()=>{$('msg-title').textContent='✦ The Silver Chest ✦';$('msg-body').className='silver-msg';$('msg-body').innerHTML='The moon does not apologise for its phases —<br>neither should you for yours.<br><br>Every quiet season has its bloom.<br>Yours is coming.';show('msg-popup');});});
+$('cw-wood').addEventListener('click',()=>{animOpenChest('cc-wood',themes.wood,()=>{show('spell-lock-popup');setTimeout(()=>$('spell-text-input').focus(),100);});});
+
+/* ═══════════════════════════════════════
+   SPELL LOCK — type "Alohomora"
+═══════════════════════════════════════ */
+const spellInput=$('spell-text-input');
+spellInput.addEventListener('input',()=>{
+  spellInput.classList.remove('wrong');$('spell-wrong-msg').textContent='';
+  const val=spellInput.value.trim().toLowerCase();
+  if(val==='alohomora'){
+    spellInput.classList.add('ok');
+    // Sparks celebration
+    spellInput.value='✨ Alohomora ✨';
+    spellInput.disabled=true;
+    setTimeout(()=>{hide('spell-lock-popup');openScroll();},900);
+  }
+});
+spellInput.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    const val=spellInput.value.trim().toLowerCase();
+    if(val!=='alohomora'){
+      spellInput.classList.add('wrong');
+      $('spell-wrong-msg').textContent='✦ That is not the spell… try again ✦';
+      setTimeout(()=>{spellInput.classList.remove('wrong');$('spell-wrong-msg').textContent='';spellInput.value='';},1000);
+    }
+  }
+});
+
+function openScroll(){
+  // Reset lines animation by re-inserting them
+  show('scroll-overlay');
+}
+
+$('scroll-click').addEventListener('click',()=>{
+  hide('scroll-overlay');
+  showScene('s-sunflower');
+  initSunflowers();
+});
+
+/* ═══════════════════════════════════════
+   SUNFLOWER SCENE — two flowers face each
+   other, petals write "DRISHTI"
+═══════════════════════════════════════ */
+function initSunflowers(){
+  const c=$('sf-canvas'),ctx=c.getContext('2d');
+  let W,H;function resize(){W=c.width=innerWidth;H=c.height=innerHeight;}resize();
+  window.addEventListener('resize',resize);
+
+  // Phases: bloom1 → waitTap → bloom2 + face → nameDraw → admirer
+  let phase='bloom1';
+
+  // Flower state
+  const f1={x:0,y:0,scale:0,bloom:0,facingAngle:0,targetAngle:0};
+  const f2={x:0,y:0,scale:0,bloom:0,facingAngle:Math.PI,targetAngle:0,born:false};
+
+  function setPositions(){
+    f1.x=W/2;f1.y=H*.56;
+    f2.x=W/2;f2.y=H*.56; // same spot initially, will offset after tap
+  }
+  setPositions();
+
+  // Name writing state
+  let nameProg=0;
+  let admirerShown=false;
+
+  /* ── draw one sunflower ── */
+  function drawSF(f){
+    const {x,y,scale,bloom,facingAngle}=f;
+    if(scale<=0)return;
+    ctx.save();ctx.translate(x,y);
+
+    // Gentle float bob
+    const bobY=Math.sin(Date.now()*.001+f.x)*.003*scale*60;
+
+    // Stem (always vertical downward)
+    const stemLen=72*scale;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-6*scale,stemLen*.5,0,stemLen);
+    ctx.strokeStyle='#3d7a14';ctx.lineWidth=6*scale;ctx.lineCap='round';ctx.stroke();
+
+    // Leaves
+    if(bloom>.25){
+      const la=Math.min(1,(bloom-.25)/.75);
+      ctx.save();ctx.globalAlpha=la;
+      // left leaf
+      ctx.beginPath();ctx.moveTo(0,stemLen*.38);ctx.bezierCurveTo(-30*scale,stemLen*.22,-40*scale,stemLen*.5,-24*scale,stemLen*.55);ctx.bezierCurveTo(-12*scale,stemLen*.52,0,stemLen*.46,0,stemLen*.4);ctx.fillStyle='#5a9a20';ctx.fill();
+      // right leaf
+      ctx.beginPath();ctx.moveTo(0,stemLen*.62);ctx.bezierCurveTo(28*scale,stemLen*.48,38*scale,stemLen*.74,22*scale,stemLen*.78);ctx.bezierCurveTo(11*scale,stemLen*.77,0,stemLen*.68,0,stemLen*.64);ctx.fillStyle='#4a8a18';ctx.fill();
+      ctx.restore();
+    }
+
+    // flower head — facing angle
+    ctx.translate(0,bobY);
+    ctx.rotate(facingAngle*0.12); // subtle lean toward each other
+
+    // Petals
+    const nPetals=16;
+    const pa=bloom>.1?Math.min(1,(bloom-.1)/.9):0;
+    if(pa>0){
+      ctx.save();ctx.globalAlpha=pa;
+      for(let i=0;i<nPetals;i++){
+        const a=(i/nPetals)*Math.PI*2;
+        const pLen=30*scale,pW=12*scale;
+        ctx.save();ctx.rotate(a);ctx.translate(0,-(pLen+10*scale));
+        ctx.beginPath();ctx.ellipse(0,0,pW/2,pLen/2,0,0,Math.PI*2);
+        const pg=ctx.createLinearGradient(0,-pLen/2,0,pLen/2);
+        pg.addColorStop(0,'#ffee55');pg.addColorStop(.5,'#f5c800');pg.addColorStop(1,'#d4a000');
+        ctx.fillStyle=pg;ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // Center disk
+    const dR=24*scale;
+    const dg=ctx.createRadialGradient(0,0,0,0,0,dR);
+    dg.addColorStop(0,'#6a4020');dg.addColorStop(.5,'#3a2010');dg.addColorStop(1,'#1a0a00');
+    ctx.beginPath();ctx.arc(0,0,dR,0,Math.PI*2);ctx.fillStyle=dg;ctx.fill();
+    // seeds
+    for(let i=0;i<26;i++){const a=(i/26)*Math.PI*6;const r=(i/26)*dR*.85;ctx.beginPath();ctx.arc(Math.cos(a)*r,Math.sin(a)*r,1.8*scale,0,Math.PI*2);ctx.fillStyle='#f5d97e66';ctx.fill();}
+    // center glow
+    const cg=ctx.createRadialGradient(0,0,0,0,0,dR*1.4);
+    cg.addColorStop(0,'rgba(245,217,126,0.22)');cg.addColorStop(1,'rgba(245,217,126,0)');
+    ctx.beginPath();ctx.arc(0,0,dR*1.4,0,Math.PI*2);ctx.fillStyle=cg;ctx.fill();
+
+    ctx.restore();
+  }
+
+  /* ── petal name drawing ── */
+  // We'll use the two flowers' petals as "brushes" that jointly trace DRISHTI
+  // Implemented as: draw glowing text that gets revealed with a sweep
+  function drawPetalName(prog){
+    if(prog<=0)return;
+    ctx.save();
+    const fontSize=Math.min(W*.14,86);
+    ctx.font=`bold ${fontSize}px 'Cinzel Decorative', cursive`;
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    const textY=H*.28;
+
+    // Clip to progress sweep from center outward
+    // Use a circular reveal from center
+    ctx.save();
+    const maxR=Math.max(W,H)*.6;
+    ctx.beginPath();ctx.arc(W/2,textY,maxR*prog,0,Math.PI*2);ctx.clip();
+
+    // Multi-layer glow
+    for(let g=5;g>=1;g--){
+      ctx.save();
+      ctx.globalAlpha=prog*.22/g;
+      ctx.shadowColor='#f5d97e';ctx.shadowBlur=35*g;
+      ctx.fillStyle='#f5d97e';
+      ctx.fillText('DRISHTI',W/2,textY);
+      ctx.restore();
+    }
+    // Main fill
+    ctx.fillStyle='#f5d97e';
+    ctx.shadowColor='#fff9d0';ctx.shadowBlur=18;
+    ctx.globalAlpha=Math.min(1,prog*1.3);
+    ctx.fillText('DRISHTI',W/2,textY);
+
+    // Petal-tips drawing lines (visual flourish)
+    if(prog<1){
+      const m=ctx.measureText('DRISHTI');
+      const textW=m.width;
+      const leftEdge=W/2-textW/2;
+      const rightEdge=W/2+textW/2;
+      // left petal tip (f1)
+      const lx=leftEdge+textW*prog;
+      const ly=textY;
+      ctx.beginPath();ctx.arc(lx,ly,8,0,Math.PI*2);
+      ctx.fillStyle='#ffee55';ctx.shadowBlur=20;ctx.shadowColor='#f5d97e';ctx.fill();
+      // right petal tip (f2)
+      const rx=rightEdge-textW*prog;
+      ctx.beginPath();ctx.arc(rx,ly,8,0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();ctx.restore();
+  }
+
+  /* ── tap detection on first flower ── */
+  c.addEventListener('click',e=>{
+    if(phase!=='waitTap')return;
+    const rect=c.getBoundingClientRect();
+    const mx=(e.clientX-rect.left)*(W/rect.width);
+    const my=(e.clientY-rect.top)*(H/rect.height);
+    const dist=Math.hypot(mx-f1.x,my-f1.y);
+    if(dist<28&&f1.bloom>=.88){
+      phase='bloom2';
+      f2.born=true;
+      // Position flowers side by side
+      f1.x=W/2-W*.14;f2.x=W/2+W*.14;f1.y=f2.y=H*.58;
+      f2.targetAngle=-1;f1.targetAngle=1; // lean toward each other
+    }
+  });
+
+  let frame=0;
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    frame++;
+
+    // Ground gradient
+    const gr=ctx.createLinearGradient(0,H*.65,0,H);
+    gr.addColorStop(0,'rgba(10,26,4,0)');gr.addColorStop(1,'rgba(10,26,4,0.45)');
+    ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+
+    // Phase logic
+    if(phase==='bloom1'||phase==='waitTap'){
+      f1.scale=Math.min(1,f1.scale+.018);
+      if(f1.scale>=.8)f1.bloom=Math.min(1,f1.bloom+.012);
+      if(f1.bloom>=.88&&phase==='bloom1'){phase='waitTap';}
+    }
+
+    if(phase==='bloom2'||phase==='name'){
+      // First flower continues
+      f1.scale=Math.min(1,f1.scale);f1.bloom=Math.min(1,f1.bloom);
+      // Lean
+      f1.facingAngle+=(f1.targetAngle-f1.facingAngle)*.04;
+      // Second flower
+      if(f2.born){f2.scale=Math.min(.88,f2.scale+.018);if(f2.scale>=.7)f2.bloom=Math.min(1,f2.bloom+.01);}
+      f2.facingAngle+=(f2.targetAngle-f2.facingAngle)*.04;
+      if(f2.bloom>=.85&&phase==='bloom2'){phase='name';}
+    }
+
+    if(phase==='name'){
+      nameProg=Math.min(1,nameProg+.007);
+    }
+
+    // Draw
+    drawSF(f1);
+    if(f2.born)drawSF(f2);
+    if(phase==='name'||nameProg>0)drawPetalName(nameProg);
+
+    // Hint when waiting for tap
+    if(phase==='waitTap'&&Math.sin(frame*.05)>.6){
+      ctx.save();ctx.globalAlpha=.5+.4*Math.sin(frame*.06);
+      ctx.beginPath();ctx.arc(f1.x,f1.y,30,0,Math.PI*2);
+      ctx.strokeStyle='#f5d97e';ctx.lineWidth=2;ctx.setLineDash([4,6]);ctx.stroke();
+      ctx.restore();
+    }
+
+    // Admirer text
+    if(nameProg>=.95&&!admirerShown){
+      admirerShown=true;
+      const at=$('admirer-text'),as=$('admirer-sub');
+      at.style.animation='fadeIn 1s .2s ease forwards';at.style.opacity='0';
+      as.style.animation='fadeIn 1s 1s ease forwards';as.style.opacity='0';
+    }
+
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
